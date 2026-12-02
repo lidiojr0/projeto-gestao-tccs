@@ -49,6 +49,11 @@
 }
 
 @layer components {
+  /* Link de texto (em tabelas e parágrafos): sublinhado discreto que se acentua ao passar o mouse */
+  .link {
+    @apply font-medium text-marinho underline decoration-marinho/30 underline-offset-4 transition-colors hover:decoration-marinho;
+  }
+
   /* Rótulo de campo de formulário */
   .rotulo {
     @apply block text-sm font-medium text-tinta;

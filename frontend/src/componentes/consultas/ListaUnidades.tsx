@@ -53,7 +53,7 @@ export async function ListaUnidades({ searchParams }: { searchParams: Parametros
               return (
                 <Link
                   href={`/departamentos?busca=${encodeURIComponent(unidade.sigla)}`}
-                  className="font-medium text-marinho hover:underline"
+                  className="link"
                   aria-label={`Ver os ${quantidade} departamentos da ${unidade.sigla}`}
                 >
                   {quantidade}
