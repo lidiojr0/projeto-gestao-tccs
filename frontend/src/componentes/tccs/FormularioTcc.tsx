@@ -11,6 +11,7 @@ import { BotaoLink } from '@/componentes/comuns/BotaoLink';
 import { Selo } from '@/componentes/comuns/Selo';
 import { CampoFormulario } from '@/componentes/formulario/CampoFormulario';
 import { GrupoCampos } from '@/componentes/formulario/GrupoCampos';
+import { CampoArquivoPdf } from '@/componentes/tccs/CampoArquivoPdf';
 import { ErroApi } from '@/servicos/api';
 import { criarTcc } from '@/servicos/tccs';
 import { IDIOMAS, SEMESTRES, TIPOS_TCC } from '@/utilitarios/constantes';
@@ -34,9 +35,12 @@ const CAMPOS = [
   'segundo_membro',
 ] as const;
 
+/** Campos que podem exibir erro: os acima mais o PDF, que não é um valor de texto. */
+const CAMPOS_COM_ERRO = [...CAMPOS, 'arquivo'] as const;
+
 type NomeCampo = (typeof CAMPOS)[number];
 type Valores = Record<NomeCampo, string>;
-type Erros = Partial<Record<NomeCampo, string>>;
+type Erros = Partial<Record<(typeof CAMPOS_COM_ERRO)[number], string>>;
 
 const OBRIGATORIOS: NomeCampo[] = [
   'titulo',
@@ -127,7 +131,7 @@ function validar(valores: Valores): Erros {
 }
 
 function focarPrimeiroErro(erros: Erros) {
-  const primeiro = CAMPOS.find((campo) => erros[campo]);
+  const primeiro = CAMPOS_COM_ERRO.find((campo) => erros[campo]);
   if (primeiro) document.getElementById(`campo-${primeiro}`)?.focus();
 }
 
@@ -136,6 +140,7 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
   const { mostrarAviso } = useAvisos();
   const [valores, setValores] = useState<Valores>(() => valoresIniciais(tcc));
   const [erros, setErros] = useState<Erros>({});
+  const [arquivo, setArquivo] = useState<File | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -176,6 +181,7 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
     // Campos opcionais: no cadastro, só são enviados se preenchidos.
     if (valores.coorientador) dados.append('coorientador', valores.coorientador);
     if (valores.semestre_letivo_defesa) dados.append('semestre_letivo_defesa', valores.semestre_letivo_defesa);
+    if (arquivo) dados.append('arquivo', arquivo);
 
     setEnviando(true);
     try {
@@ -189,7 +195,7 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
         const errosApi: Erros = {};
         const outros: string[] = [];
         for (const [nome, mensagens] of Object.entries(falha.erros)) {
-          const campo = CAMPOS.find((item) => item === nome);
+          const campo = CAMPOS_COM_ERRO.find((item) => item === nome);
           if (campo) errosApi[campo] = mensagens[0];
           else outros.push(mensagens[0]);
         }
@@ -200,6 +206,16 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
         mostrarAviso('erro', mensagemDeErro(falha));
       }
     }
+  }
+
+  function alterarArquivo(novo: File | null) {
+    setArquivo(novo);
+    setErros((atuais) => {
+      if (!atuais.arquivo) return atuais;
+      const restantes = { ...atuais };
+      delete restantes.arquivo;
+      return restantes;
+    });
   }
 
   const palavrasChave = separarPalavrasChave(valores.palavras_chave);
@@ -441,6 +457,12 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
             </select>
           )}
         </CampoFormulario>
+      </GrupoCampos>
+
+      <GrupoCampos titulo="5. Documento">
+        <div className="sm:col-span-2">
+          <CampoArquivoPdf arquivo={arquivo} aoAlterar={alterarArquivo} arquivoAtual={tcc?.arquivo} erro={erros.arquivo} />
+        </div>
       </GrupoCampos>
 
       <div className="flex flex-wrap justify-end gap-3">
