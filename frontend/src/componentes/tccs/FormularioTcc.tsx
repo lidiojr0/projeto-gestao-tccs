@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { FilePlus } from 'lucide-react';
+import { FilePlus, Save } from 'lucide-react';
 import type { Aluno, Curso, Departamento, Professor, Tcc } from '@/tipos';
 import { Alerta } from '@/componentes/comuns/Alerta';
 import { useAvisos } from '@/componentes/comuns/Avisos';
@@ -13,7 +13,7 @@ import { CampoFormulario } from '@/componentes/formulario/CampoFormulario';
 import { GrupoCampos } from '@/componentes/formulario/GrupoCampos';
 import { CampoArquivoPdf } from '@/componentes/tccs/CampoArquivoPdf';
 import { ErroApi } from '@/servicos/api';
-import { criarTcc } from '@/servicos/tccs';
+import { atualizarTcc, criarTcc } from '@/servicos/tccs';
 import { IDIOMAS, SEMESTRES, TIPOS_TCC } from '@/utilitarios/constantes';
 import { mensagemDeErro } from '@/utilitarios/erros';
 import { agruparPor, ordenarPorNome } from '@/utilitarios/listas';
@@ -135,7 +135,7 @@ function focarPrimeiroErro(erros: Erros) {
   if (primeiro) document.getElementById(`campo-${primeiro}`)?.focus();
 }
 
-export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos }: PropsFormularioTcc) {
+export function FormularioTcc({ modo, tcc, alunos, professores, cursos, departamentos }: PropsFormularioTcc) {
   const router = useRouter();
   const { mostrarAviso } = useAvisos();
   const [valores, setValores] = useState<Valores>(() => valoresIniciais(tcc));
@@ -148,6 +148,7 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
   const alunosPorCurso = agruparPor(alunos, (aluno) => aluno.curso);
   const professoresPorDepartamento = agruparPor(professores, (professor) => professor.departamento);
   const temErros = Object.keys(erros).length > 0;
+  const editando = modo === 'editar';
 
   function alterar(campo: NomeCampo, valor: string) {
     setValores((atuais) => {
@@ -178,16 +179,25 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
 
     const dados = new FormData();
     for (const campo of OBRIGATORIOS) dados.append(campo, valores[campo].trim());
-    // Campos opcionais: no cadastro, só são enviados se preenchidos.
-    if (valores.coorientador) dados.append('coorientador', valores.coorientador);
-    if (valores.semestre_letivo_defesa) dados.append('semestre_letivo_defesa', valores.semestre_letivo_defesa);
+    // Campos opcionais: no cadastro, só são enviados se preenchidos; na edição, vazio limpa o valor.
+    if (valores.coorientador || editando) dados.append('coorientador', valores.coorientador);
+    if (valores.semestre_letivo_defesa || editando) {
+      dados.append('semestre_letivo_defesa', valores.semestre_letivo_defesa);
+    }
     if (arquivo) dados.append('arquivo', arquivo);
 
     setEnviando(true);
     try {
-      const novo = await criarTcc(dados);
-      mostrarAviso('sucesso', 'TCC cadastrado com sucesso.');
-      router.push(`/tccs/${novo.id}`);
+      if (editando && tcc) {
+        await atualizarTcc(tcc.id, dados);
+        mostrarAviso('sucesso', 'Alterações salvas com sucesso.');
+        router.push(`/tccs/${tcc.id}`);
+        router.refresh();
+      } else {
+        const novo = await criarTcc(dados);
+        mostrarAviso('sucesso', 'TCC cadastrado com sucesso.');
+        router.push(`/tccs/${novo.id}`);
+      }
     } catch (falha) {
       setEnviando(false);
 
@@ -469,8 +479,8 @@ export function FormularioTcc({ tcc, alunos, professores, cursos, departamentos 
         <BotaoLink href="/tccs" variante="secundario">
           Cancelar
         </BotaoLink>
-        <Botao type="submit" icone={FilePlus} carregando={enviando}>
-          Cadastrar TCC
+        <Botao type="submit" icone={editando ? Save : FilePlus} carregando={enviando}>
+          {editando ? 'Salvar alterações' : 'Cadastrar TCC'}
         </Botao>
       </div>
     </form>

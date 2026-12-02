@@ -1,0 +1,48 @@
+import { notFound } from 'next/navigation';
+import { TituloPagina } from '@/componentes/comuns/TituloPagina';
+import { FormularioTcc } from '@/componentes/tccs/FormularioTcc';
+import { listarAlunos } from '@/servicos/alunos';
+import { listarCursos } from '@/servicos/cursos';
+import { listarDepartamentos } from '@/servicos/departamentos';
+import { listarProfessores } from '@/servicos/professores';
+import { obterTcc } from '@/servicos/tccs';
+import { ehErroNaoEncontrado } from '@/utilitarios/erros';
+import type { Tcc } from '@/tipos';
+
+async function carregarTcc(id: string): Promise<Tcc> {
+  try {
+    return await obterTcc(id);
+  } catch (erro) {
+    if (ehErroNaoEncontrado(erro)) notFound();
+    throw erro;
+  }
+}
+
+/** Busca o TCC e as listas dos campos e exibe o formulário de edição. */
+export async function EdicaoTcc({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const tcc = await carregarTcc(id);
+
+  const [alunos, professores, cursos, departamentos] = await Promise.all([
+    listarAlunos(),
+    listarProfessores(),
+    listarCursos(),
+    listarDepartamentos(),
+  ]);
+
+  return (
+    <>
+      <TituloPagina
+        titulo="Editar TCC"
+        descricao={tcc.titulo}
+        trilha={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'TCCs', href: '/tccs' },
+          { rotulo: 'Detalhes', href: `/tccs/${tcc.id}` },
+          { rotulo: 'Editar' },
+        ]}
+      />
+      <FormularioTcc modo="editar" tcc={tcc} alunos={alunos} professores={professores} cursos={cursos} departamentos={departamentos} />
+    </>
+  );
+}
