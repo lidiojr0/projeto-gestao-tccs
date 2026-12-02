@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import { ProvedorAvisos } from '@/componentes/comuns/Avisos';
 import { BarraLateral } from '@/componentes/estrutura/BarraLateral';
 import { Rodape } from '@/componentes/estrutura/Rodape';
 import './globals.css';
@@ -33,15 +34,17 @@ export default function LayoutRaiz({ children }: LayoutProps<'/'>) {
           Pular para o conteúdo
         </a>
 
-        <div className="lg:flex">
-          <BarraLateral />
-          <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-            <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 focus:outline-none sm:px-8">
-              {children}
-            </main>
-            <Rodape />
+        <ProvedorAvisos>
+          <div className="lg:flex">
+            <BarraLateral />
+            <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+              <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 focus:outline-none sm:px-8">
+                {children}
+              </main>
+              <Rodape />
+            </div>
           </div>
-        </div>
+        </ProvedorAvisos>
       </body>
     </html>
   );
