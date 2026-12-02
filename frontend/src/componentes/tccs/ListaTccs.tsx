@@ -9,7 +9,8 @@ import { Tabela } from '@/componentes/comuns/Tabela';
 import { listarAlunos } from '@/servicos/alunos';
 import { listarProfessores } from '@/servicos/professores';
 import { listarTccs } from '@/servicos/tccs';
-import { criarMapaPorId, paginar } from '@/utilitarios/listas';
+import { FiltrosTcc } from '@/componentes/tccs/FiltrosTcc';
+import { criarMapaPorId, ordenarPorNome, paginar } from '@/utilitarios/listas';
 import { lerNumero, lerTexto } from '@/utilitarios/parametros';
 
 /** Semestre mais recente primeiro; TCCs sem semestre vão para o fim. Em empate, ordena pelo título. */
@@ -29,17 +30,41 @@ export async function ListaTccs({ searchParams }: { searchParams: ParametrosUrl 
   const parametros = await searchParams;
   const busca = lerTexto(parametros.busca);
   const pagina = lerNumero(parametros.pagina, 1);
+  const status = lerTexto(parametros.status);
+  const tipo = lerTexto(parametros.tipo);
+  const idioma = lerTexto(parametros.idioma);
+  const semestre = lerTexto(parametros.semestre);
+  const orientador = lerTexto(parametros.orientador);
+  const filtrosAtivos = [status, tipo, idioma, semestre, orientador].filter(Boolean).length;
 
   // Requisições em paralelo: a API devolve só IDs, então cruzamos com alunos e professores.
   const [tccs, alunos, professores] = await Promise.all([listarTccs(busca), listarAlunos(), listarProfessores()]);
 
   const alunoPorId = criarMapaPorId(alunos);
   const professorPorId = criarMapaPorId(professores);
-  const resultado = paginar([...tccs].sort(compararTccs), pagina);
+
+  // Os filtros são aplicados depois de receber os dados da API.
+  const filtrados = tccs.filter(
+    (tcc) =>
+      (!status || tcc.status === status) &&
+      (!tipo || tcc.tipo === tipo) &&
+      (!idioma || tcc.idioma === idioma) &&
+      (!semestre || tcc.semestre_letivo_defesa === semestre) &&
+      (!orientador || String(tcc.orientador) === orientador),
+  );
+  const resultado = paginar(filtrados.sort(compararTccs), pagina);
 
   return (
     <>
-      <ContadorResultados total={resultado.total} singular="TCC encontrado" plural="TCCs encontrados" />
+      <FiltrosTcc professores={ordenarPorNome(professores)} />
+      <ContadorResultados
+        total={resultado.total}
+        singular="TCC encontrado"
+        plural="TCCs encontrados"
+        complemento={
+          filtrosAtivos > 0 ? ` · ${filtrosAtivos} ${filtrosAtivos === 1 ? 'filtro ativo' : 'filtros ativos'}` : undefined
+        }
+      />
       <Tabela
         legenda="Lista de trabalhos de conclusão de curso"
         dados={resultado.itens}
@@ -88,7 +113,7 @@ export async function ListaTccs({ searchParams }: { searchParams: ParametrosUrl 
       />
       <Paginacao
         caminho="/tccs"
-        parametros={{ busca }}
+        parametros={{ busca, status, tipo, idioma, semestre, orientador }}
         paginaAtual={resultado.paginaAtual}
         totalPaginas={resultado.totalPaginas}
         total={resultado.total}
