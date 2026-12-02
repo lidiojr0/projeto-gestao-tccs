@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
+import { Cartao } from '@/componentes/comuns/Cartao';
 import { TituloPagina } from '@/componentes/comuns/TituloPagina';
+import { BotaoExcluirTcc } from '@/componentes/tccs/BotaoExcluirTcc';
 import { FormularioTcc } from '@/componentes/tccs/FormularioTcc';
 import { listarAlunos } from '@/servicos/alunos';
 import { listarCursos } from '@/servicos/cursos';
@@ -43,6 +45,12 @@ export async function EdicaoTcc({ params }: { params: Promise<{ id: string }> })
         ]}
       />
       <FormularioTcc modo="editar" tcc={tcc} alunos={alunos} professores={professores} cursos={cursos} departamentos={departamentos} />
+      <Cartao titulo="Zona de perigo" className="mt-8 border-bordo!">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm text-tinta-suave">Excluir este TCC remove definitivamente o registro do sistema.</p>
+          <BotaoExcluirTcc id={tcc.id} titulo={tcc.titulo} />
+        </div>
+      </Cartao>
     </>
   );
 }
