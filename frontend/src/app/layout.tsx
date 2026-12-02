@@ -1,29 +1,29 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Títulos: fonte serifada (aspecto acadêmico). Texto e interface: fonte sem serifa.
+const fonteSerifada = Source_Serif_4({
+  variable: '--font-source-serif',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const fonteSemSerifa = Source_Sans_3({
+  variable: '--font-source-sans',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: { default: "SGTCC — Sistema de Gestão de TCCs", template: "%s · SGTCC" },
-  description: "Sistema de Gestão de Trabalhos de Conclusão de Curso",
+  title: { default: 'SGTCC — Sistema de Gestão de TCCs', template: '%s · SGTCC' },
+  description: 'Sistema de Gestão de Trabalhos de Conclusão de Curso',
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function LayoutRaiz({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR" className={`${fonteSerifada.variable} ${fonteSemSerifa.variable} h-full`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }
