@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
-import { FileText, FileUp, Pencil } from 'lucide-react';
+import { FileUp, Pencil } from 'lucide-react';
 import { BotaoLink } from '@/componentes/comuns/BotaoLink';
 import { Cartao } from '@/componentes/comuns/Cartao';
 import { Selo } from '@/componentes/comuns/Selo';
 import { SeloStatus } from '@/componentes/comuns/SeloStatus';
 import { TituloPagina } from '@/componentes/comuns/TituloPagina';
+import { VisualizadorPdf } from '@/componentes/tccs/VisualizadorPdf';
 import { listarAlunos } from '@/servicos/alunos';
 import { listarCursos } from '@/servicos/cursos';
 import { listarDepartamentos } from '@/servicos/departamentos';
@@ -47,7 +48,6 @@ export async function DetalhesTcc({ params }: { params: Promise<{ id: string }> 
   const departamentoOrientador = orientador ? departamentoPorId.get(orientador.departamento) : undefined;
   const coorientador = tcc.coorientador ? professorPorId.get(tcc.coorientador) : undefined;
   const palavrasChave = separarPalavrasChave(tcc.palavras_chave);
-  const nomeArquivo = tcc.arquivo ? decodeURIComponent(tcc.arquivo.split('/').pop() ?? 'arquivo.pdf') : null;
 
   const banca = [
     { papel: 'Presidente', professor: professorPorId.get(tcc.presidente) },
@@ -100,16 +100,7 @@ export async function DetalhesTcc({ params }: { params: Promise<{ id: string }> 
 
           <Cartao titulo="Documento">
             {tcc.arquivo ? (
-              <a
-                href={tcc.arquivo}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Abrir PDF de ${tcc.titulo}`}
-                className="link inline-flex items-center gap-2"
-              >
-                <FileText className="size-4" aria-hidden />
-                {nomeArquivo}
-              </a>
+              <VisualizadorPdf url={tcc.arquivo} titulo={tcc.titulo} />
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-tinta-suave">Nenhum arquivo enviado</p>
