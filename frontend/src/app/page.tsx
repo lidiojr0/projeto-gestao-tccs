@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -13,6 +14,9 @@ import {
 } from 'lucide-react';
 import type { CodigoStatus } from '@/tipos';
 import { BotaoLink } from '@/componentes/comuns/BotaoLink';
+import { Carregando } from '@/componentes/comuns/Carregando';
+import { FilaAvaliacao } from '@/componentes/inicio/FilaAvaliacao';
+import { ResumoInicio } from '@/componentes/inicio/ResumoInicio';
 import { SeloStatus } from '@/componentes/comuns/SeloStatus';
 
 interface Atalho {
@@ -76,7 +80,19 @@ export default function PaginaInicial() {
         </div>
       </section>
 
-      {/* Parte 3: resumo e fila de avaliação entram aqui */}
+      {/* Resumo e fila de avaliação */}
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <Suspense fallback={<Carregando texto="Carregando resumo..." />}>
+            <ResumoInicio />
+          </Suspense>
+        </div>
+        <div className="lg:col-span-3">
+          <Suspense fallback={<Carregando texto="Carregando fila de avaliação..." />}>
+            <FilaAvaliacao />
+          </Suspense>
+        </div>
+      </div>
 
       {/* Etapas de um TCC */}
       <section aria-labelledby="titulo-etapas">
