@@ -5,6 +5,7 @@ import { obterContagem, paraDadosGrafico, percentual } from '@/utilitarios/grafi
 import { CartaoGrafico } from '@/componentes/painel/CartaoGrafico';
 import { CartaoIndicador } from '@/componentes/painel/CartaoIndicador';
 import { GraficoBarras } from '@/componentes/painel/GraficoBarras';
+import { GraficoLinha } from '@/componentes/painel/GraficoLinha';
 import { GraficoRosca } from '@/componentes/painel/GraficoRosca';
 
 /** Conteúdo do Painel (Server Component): busca as estatísticas e monta indicadores e gráficos. */
@@ -20,6 +21,9 @@ export async function ConteudoPainel() {
   const coresStatus = Object.fromEntries(Object.values(STATUS_TCC).map((status) => [status.rotulo, status.cor]));
   const dadosTipo = paraDadosGrafico(estatisticas.por_tipo, { ordenarPor: 'rotulo' });
   const dadosIdioma = paraDadosGrafico(estatisticas.por_idioma, { ordenarPor: 'rotulo' });
+  const dadosSemestre = paraDadosGrafico(estatisticas.por_semestre, { ordenarPor: 'rotulo' });
+  const dadosOrientador = paraDadosGrafico(estatisticas.por_orientador, { ordenarPor: 'valor', limite: 10 });
+  const dadosCoorientador = paraDadosGrafico(estatisticas.por_coorientador, { ordenarPor: 'valor', limite: 10 });
   const detalhe = (quantidade: number) => `${percentual(quantidade, total)} do total`;
 
   return (
@@ -90,6 +94,28 @@ export async function ConteudoPainel() {
         </CartaoGrafico>
         <CartaoGrafico titulo="TCCs por idioma" dados={dadosIdioma}>
           <GraficoRosca dados={dadosIdioma} />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="TCCs por semestre de defesa"
+          descricao="Em ordem cronológica."
+          dados={dadosSemestre}
+          className="lg:col-span-2"
+        >
+          <GraficoLinha dados={dadosSemestre} />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="Orientadores com mais TCCs"
+          descricao="Os 10 professores com mais orientações."
+          dados={dadosOrientador}
+        >
+          <GraficoBarras dados={dadosOrientador} orientacao="horizontal" />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="Coorientadores com mais TCCs"
+          descricao="Os 10 professores com mais coorientações."
+          dados={dadosCoorientador}
+        >
+          <GraficoBarras dados={dadosCoorientador} orientacao="horizontal" />
         </CartaoGrafico>
       </section>
     </div>
