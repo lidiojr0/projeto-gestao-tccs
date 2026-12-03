@@ -4,12 +4,12 @@ import type { ParametrosUrl, Tcc } from '@/tipos';
 import { ContadorResultados } from '@/componentes/comuns/ContadorResultados';
 import { Paginacao } from '@/componentes/comuns/Paginacao';
 import { Selo } from '@/componentes/comuns/Selo';
-import { SeloStatus } from '@/componentes/comuns/SeloStatus';
 import { Tabela } from '@/componentes/comuns/Tabela';
 import { listarAlunos } from '@/servicos/alunos';
 import { listarProfessores } from '@/servicos/professores';
 import { listarTccs } from '@/servicos/tccs';
 import { FiltrosTcc } from '@/componentes/tccs/FiltrosTcc';
+import { SeletorStatusRapido } from '@/componentes/tccs/SeletorStatusRapido';
 import { criarMapaPorId, ordenarPorNome, paginar } from '@/utilitarios/listas';
 import { lerNumero, lerTexto } from '@/utilitarios/parametros';
 
@@ -88,7 +88,7 @@ export async function ListaTccs({ searchParams }: { searchParams: ParametrosUrl 
             className: 'tabular-nums',
             celula: (tcc) => tcc.semestre_letivo_defesa ?? '—',
           },
-          { titulo: 'Status', celula: (tcc) => <SeloStatus status={tcc.status} /> },
+          { titulo: 'Status', celula: (tcc) => <SeletorStatusRapido tcc={tcc} /> },
           {
             titulo: 'Arquivo',
             celula: (tcc) =>
