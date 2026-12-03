@@ -1,8 +1,11 @@
 import { BookOpen, CircleCheck, CircleX, Percent, PencilLine, SendHorizontal } from 'lucide-react';
 import { obterEstatisticas } from '@/servicos/tccs';
 import { STATUS_TCC } from '@/utilitarios/constantes';
-import { obterContagem, percentual } from '@/utilitarios/graficos';
+import { obterContagem, paraDadosGrafico, percentual } from '@/utilitarios/graficos';
+import { CartaoGrafico } from '@/componentes/painel/CartaoGrafico';
 import { CartaoIndicador } from '@/componentes/painel/CartaoIndicador';
+import { GraficoBarras } from '@/componentes/painel/GraficoBarras';
+import { GraficoRosca } from '@/componentes/painel/GraficoRosca';
 
 /** Conteúdo do Painel (Server Component): busca as estatísticas e monta indicadores e gráficos. */
 export async function ConteudoPainel() {
@@ -13,6 +16,10 @@ export async function ConteudoPainel() {
   const enviados = obterContagem(estatisticas.por_status, STATUS_TCC['1'].rotulo);
   const aprovados = obterContagem(estatisticas.por_status, STATUS_TCC['2'].rotulo);
   const reprovados = obterContagem(estatisticas.por_status, STATUS_TCC['3'].rotulo);
+  const dadosStatus = paraDadosGrafico(estatisticas.por_status);
+  const coresStatus = Object.fromEntries(Object.values(STATUS_TCC).map((status) => [status.rotulo, status.cor]));
+  const dadosTipo = paraDadosGrafico(estatisticas.por_tipo, { ordenarPor: 'rotulo' });
+  const dadosIdioma = paraDadosGrafico(estatisticas.por_idioma, { ordenarPor: 'rotulo' });
   const detalhe = (quantidade: number) => `${percentual(quantidade, total)} do total`;
 
   return (
@@ -68,6 +75,22 @@ export async function ConteudoPainel() {
             />
           </li>
         </ul>
+      </section>
+
+      <section aria-label="Gráficos" className="grid gap-6 lg:grid-cols-2">
+        <CartaoGrafico
+          titulo="Distribuição por status"
+          descricao="Situação atual de todos os trabalhos."
+          dados={dadosStatus}
+        >
+          <GraficoRosca dados={dadosStatus} cores={coresStatus} />
+        </CartaoGrafico>
+        <CartaoGrafico titulo="TCCs por tipo de trabalho" dados={dadosTipo}>
+          <GraficoBarras dados={dadosTipo} />
+        </CartaoGrafico>
+        <CartaoGrafico titulo="TCCs por idioma" dados={dadosIdioma}>
+          <GraficoRosca dados={dadosIdioma} />
+        </CartaoGrafico>
       </section>
     </div>
   );
