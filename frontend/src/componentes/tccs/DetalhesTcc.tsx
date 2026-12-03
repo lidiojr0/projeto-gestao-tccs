@@ -5,6 +5,8 @@ import { Cartao } from '@/componentes/comuns/Cartao';
 import { Selo } from '@/componentes/comuns/Selo';
 import { SeloStatus } from '@/componentes/comuns/SeloStatus';
 import { TituloPagina } from '@/componentes/comuns/TituloPagina';
+import { AlterarStatus } from '@/componentes/tccs/AlterarStatus';
+import { LinhaDoTempoStatus } from '@/componentes/tccs/LinhaDoTempoStatus';
 import { VisualizadorPdf } from '@/componentes/tccs/VisualizadorPdf';
 import { listarAlunos } from '@/servicos/alunos';
 import { listarCursos } from '@/servicos/cursos';
@@ -114,8 +116,12 @@ export async function DetalhesTcc({ params }: { params: Promise<{ id: string }> 
 
         <div className="space-y-6">
           <Cartao titulo="Situação">
-            <SeloStatus status={tcc.status} />
-            {/* Parte 3: LinhaDoTempoStatus e AlterarStatus entram aqui */}
+            <div className="space-y-6">
+              <LinhaDoTempoStatus status={tcc.status} />
+              <div className="border-t border-borda pt-5">
+                <AlterarStatus tcc={{ id: tcc.id, status: tcc.status, titulo: tcc.titulo }} />
+              </div>
+            </div>
           </Cartao>
 
           <Cartao titulo="Autoria e orientação">
