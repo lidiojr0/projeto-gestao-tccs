@@ -24,6 +24,9 @@ export async function ConteudoPainel() {
   const dadosSemestre = paraDadosGrafico(estatisticas.por_semestre, { ordenarPor: 'rotulo' });
   const dadosOrientador = paraDadosGrafico(estatisticas.por_orientador, { ordenarPor: 'valor', limite: 10 });
   const dadosCoorientador = paraDadosGrafico(estatisticas.por_coorientador, { ordenarPor: 'valor', limite: 10 });
+  const dadosCurso = paraDadosGrafico(estatisticas.por_curso, { ordenarPor: 'valor' });
+  const dadosDepartamento = paraDadosGrafico(estatisticas.por_departamento, { ordenarPor: 'valor' });
+  const dadosUnidade = paraDadosGrafico(estatisticas.por_unidade_academica, { ordenarPor: 'valor' });
   const detalhe = (quantidade: number) => `${percentual(quantidade, total)} do total`;
 
   return (
@@ -116,6 +119,28 @@ export async function ConteudoPainel() {
           dados={dadosCoorientador}
         >
           <GraficoBarras dados={dadosCoorientador} orientacao="horizontal" />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="TCCs por curso"
+          descricao="Curso do aluno autor do trabalho."
+          dados={dadosCurso}
+          className="lg:col-span-2"
+        >
+          <GraficoBarras dados={dadosCurso} />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="TCCs por departamento do orientador"
+          descricao="Departamento ao qual o orientador pertence."
+          dados={dadosDepartamento}
+        >
+          <GraficoBarras dados={dadosDepartamento} orientacao="horizontal" />
+        </CartaoGrafico>
+        <CartaoGrafico
+          titulo="TCCs por unidade acadêmica"
+          descricao="Unidade do departamento do orientador."
+          dados={dadosUnidade}
+        >
+          <GraficoBarras dados={dadosUnidade} orientacao="horizontal" />
         </CartaoGrafico>
       </section>
     </div>

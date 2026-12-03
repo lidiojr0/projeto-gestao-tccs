@@ -48,6 +48,18 @@
   }
 }
 
+/* Impressão (usada no Painel): fundo branco, sem elementos de navegação e sem cortar cartões ao meio. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+}
+
 @layer components {
   /* Link de texto (em tabelas e parágrafos): sublinhado discreto que se acentua ao passar o mouse */
   .link {
