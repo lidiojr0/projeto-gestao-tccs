@@ -21,6 +21,7 @@ function abreviar(texto: string, limite = 28): string {
 /** Gráfico de barras na cor marinho, com o valor escrito em cada barra. */
 export function GraficoBarras({ dados, orientacao = 'vertical' }: PropsGraficoBarras) {
   const deitado = orientacao === 'horizontal';
+  const rotulosLongos = dados.some((dado) => dado.nome.length > 12);
   // Barras deitadas crescem em altura conforme a quantidade de itens, para os nomes não se sobreporem.
   const altura = deitado ? Math.max(ALTURA_MINIMA, dados.length * ALTURA_POR_BARRA + 40) : ALTURA_MINIMA;
 
@@ -45,7 +46,13 @@ export function GraficoBarras({ dados, orientacao = 'vertical' }: PropsGraficoBa
             </>
           ) : (
             <>
-              <XAxis dataKey="nome" tickFormatter={(nome: string) => abreviar(nome, 18)} interval={0} />
+              <XAxis
+                dataKey="nome"
+                tickFormatter={(nome: string) => abreviar(nome, 22)}
+                interval={0}
+                // Nomes longos ficam inclinados para não se sobreporem
+                {...(rotulosLongos ? { angle: -25, textAnchor: 'end' as const, height: 72 } : {})}
+              />
               <YAxis allowDecimals={false} />
             </>
           )}
